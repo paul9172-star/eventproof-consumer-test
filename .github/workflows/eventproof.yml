@@ -1,0 +1,19 @@
+name: EventProof consumer test
+on: [push, pull_request]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  eventproof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: demo-shop 서버 기동 (eventproof 저장소에서 가져옴)
+        run: |
+          git clone --depth 1 --branch v0 https://github.com/paul9172-star/eventproof.git /tmp/eventproof-src
+          node /tmp/eventproof-src/demo-shop/server.js &
+          for i in $(seq 1 50); do curl -sf http://127.0.0.1:4173/ > /dev/null && exit 0; sleep 0.2; done
+          exit 1
+      - uses: paul9172-star/eventproof@v0
+        with:
+          config: eventproof.yaml
